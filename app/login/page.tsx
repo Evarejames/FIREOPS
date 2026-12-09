@@ -1,0 +1,10 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+export default function LoginPage() {
+  const [email,setEmail] = useState(""); const [password,setPassword] = useState(""); const [message,setMessage] = useState(""); const [busy,setBusy] = useState(false);
+  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setBusy(true); setMessage(""); const supabase=createClient(); const {error}=await supabase.auth.signInWithPassword({email,password}); setBusy(false); if(error){setMessage(error.message);return;} window.location.assign("/"); }
+  return <main className="flex min-h-screen items-center justify-center p-5"><form onSubmit={submit} className="w-full max-w-md rounded-3xl border border-[var(--line)] bg-white p-8 shadow-sm"><p className="mb-2 text-sm font-semibold text-[var(--green)]">FIREOPS</p><h1 className="mb-2 text-2xl font-bold">Sign in</h1><p className="mb-7 text-sm text-[var(--muted)]">Access your contractor workspace.</p><label className="mb-2 block text-sm font-medium">Email</label><input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className="mb-5 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--green)]"/><label className="mb-2 block text-sm font-medium">Password</label><input required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} className="mb-5 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--green)]"/><button disabled={busy} className="w-full rounded-xl bg-[var(--green)] px-4 py-3 font-semibold text-white disabled:opacity-60">{busy?"Signing in…":"Sign in"}</button>{message&&<p role="alert" className="mt-4 text-sm text-red-700">{message}</p>}<p className="mt-6 text-xs leading-5 text-[var(--muted)]">New accounts are not enabled from this public screen. Ask the workspace owner to invite you.</p></form></main>;
+}
