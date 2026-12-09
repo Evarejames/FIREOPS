@@ -1,49 +1,45 @@
 # FIREOPS
 
-FIREOPS is a web-first operations platform for UK fire-safety and fire-security contractors. The first release focuses on customer/site records, fire-equipment asset registers, inspection records, defects and corrective actions, and exportable service reports.
+FIREOPS is a web-first operations workspace for fire safety service contractors.
 
-## Product principles
-- Record what a competent technician actually inspected; never fabricate results or imply certification.
-- Keep an attributable audit trail for important changes.
-- Isolate each contractor's data at the database level.
-- Make the first release useful on phone and desktop without requiring a native app.
-- Validate workflows with contractors before expanding scope.
+## Current implementation
 
-## Initial MVP
-1. Contractor workspace and authenticated users.
-2. Customer and site register.
-3. Fire-equipment asset register (asset type, location, identifier, service interval and status).
-4. Inspection visits and technician-entered checklists/results.
-5. Defect and corrective-action tracking.
-6. Printable/PDF service reports with clear author and timestamp.
-7. Due/overdue service reminders.
+- Next.js App Router, TypeScript and Tailwind CSS foundation.
+- Supabase Auth SSR helpers and password sign-in.
+- Organisation-scoped PostgreSQL schema with row-level security.
+- Role-aware database policies for owners, admins, office staff and technicians.
+- Secure first-workspace creation RPC: the signed-in user becomes the owner; the client cannot assign roles.
+- Initial authenticated dashboard and onboarding screens.
+- Generated database types in `lib/database.types.ts`.
 
-QR labels, offline-first operation, customer portal, quotations, invoicing, payments and AI-assisted drafting are later phases. AI must never invent inspection evidence or sign off work.
+## Local setup
 
-## Proposed stack
-- Next.js App Router + TypeScript
-- Supabase Auth and PostgreSQL
-- Supabase Storage for controlled report/document storage
-- Server-side PDF generation
-- Email provider for reminders (to be selected)
-- Stripe only after workflow and pricing validation
+1. Install Node.js 20.9+.
+2. Copy `.env.example` to `.env.local`.
+3. In Supabase project settings, copy the project URL and publishable/anon key into the matching environment variables.
+4. Run:
 
-## Environments
-- GitHub: Evarejames/FIREOPS
-- Supabase: dedicated project fireops in eu-west-2
-- FIREOPS is separate from the existing NEXUS AI project.
-- Never commit credentials, service-role keys, customer data, or production exports.
+```bash
+npm install
+npm run dev
+```
 
-## Security baseline
-- Enable Row Level Security on every exposed application table.
-- Enforce tenant membership and role checks in database policies; do not trust client-supplied tenant IDs.
-- Keep service-role/secret keys server-side only.
-- Store authorization roles in trusted server-managed metadata or relational membership tables, never user-editable user metadata.
-- Keep an audit trail for inspection edits, status changes and corrective actions.
-- Test cross-tenant access denial before onboarding real customers.
+Open http://localhost:3000.
 
-## Development status
-Infrastructure projects are created. Application scaffolding, schema, authentication, RLS policies and automated tests are not yet implemented. Do not treat the product as production-ready until these controls and the technician workflow have been verified.
+## Authentication setup
 
-## First validation target
-Recruit three UK fire-safety contractors and test one complete workflow: create customer/site → register equipment → record an inspection → raise/close a defect → issue a report. Prioritise correctness and time saved over feature count.
+Enable Email/Password in Supabase Auth. For the initial pilot, create or invite user accounts from the Supabase dashboard. After signing in, an account without an organisation membership can visit `/onboarding` to create its first workspace.
+
+The onboarding RPC is restricted to authenticated users, validates the organisation name, rejects accounts that already belong to an organisation, and creates the organisation plus owner membership atomically.
+
+## Security rules
+
+- Never commit `.env.local`, service-role keys, passwords, access tokens or customer records.
+- The Supabase service-role key is not required by the current browser/server client setup. If later introduced, it must remain server-only.
+- Public repository visibility does not make customer data public; all tenant records remain protected by database grants and RLS.
+- Do not trust user-editable metadata for organisation membership or roles.
+- Inspection findings, service reports and certification decisions must be verified and signed off by competent, authorised personnel. FIREOPS does not fabricate inspection results or provide automated certification.
+
+## Current limitations
+
+The app foundation has not yet been built and tested in a local Node environment or deployed. Authenticated RLS isolation and role-specific permissions still require end-to-end tests using separate real test accounts. No production customer data should be entered until those tests pass.
