@@ -550,6 +550,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_organization_for_current_user: {
+        Args: {
+          p_contact_email?: string
+          p_contact_phone?: string
+          p_legal_name?: string
+          p_name: string
+        }
+        Returns: string
+      }
       has_org_role: {
         Args: { p_organization_id: string; p_roles: string[] }
         Returns: boolean
